@@ -1,0 +1,941 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentasi Jaringan: Email & DNS - Kelompok 6</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Menambahkan warna kustom dan font */
+        :root {
+            --neon-lime: #AFFF00; /* Ini warna hijau limau dari gambar */            
+            /* Variabel untuk Latar Belakang Body */
+            --body-bg-start: #1a2232; /* Warna tengah gradien */
+            --body-bg-end: #0e2460;   /* Warna tepi gradien */
+
+            /* Variabel untuk Warna Slide */
+            --dark-card: #11182b; /* Ini bg-gray-900 */
+            /* Variabel text-dark-bg yang digunakan di beberapa slide */
+            --dark-bg: #11182b;
+        }
+        
+        /* Warna kustom untuk Tailwind */
+        .slide {
+            display: none; /* Akan diubah oleh JS */
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        .slide.active {
+            display: flex; /* Menampilkan slide yang aktif */
+            opacity: 1;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            position: relative;
+            background: radial-gradient(ellipse at center, var(--body-bg-start) 0%, var(--body-bg-end) 100%);
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            z-index: -2; /* Pindahkan gradien ke lapisan paling belakang */
+            background: radial-gradient(ellipse at center, var(--body-bg-start) 0%, var(--body-bg-end) 100%);
+        }
+
+        .logo {
+            position: absolute;
+            top: 2rem; /* 32px */
+            width: 100px;
+            height: auto;
+            z-index: -1; /* Di atas background, di bawah slide */
+        }
+        .logo.left {
+            left: 2rem; /* 32px */
+        }
+        .logo.right {
+            right: 2rem; /* 32px */
+        }
+
+        /* Warna kustom untuk Tailwind */
+        .bg-neon-lime { background-color: var(--neon-lime); }
+        .text-neon-lime { color: var(--neon-lime); }
+        .border-neon-lime { border-color: var(--neon-lime); }
+        .bg-dark-card { background-color: var(--dark-card); }
+        .text-dark-bg { color: var(--dark-bg); }
+
+
+        /* Gaya untuk tombol navigasi */
+        .nav-button {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            color: white;
+            width: 3rem; /* 48px */
+            height: 3rem; /* 48px */
+            border-radius: 9999px; /* rounded-full */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .nav-button:hover {
+            background-color: var(--neon-lime);
+            color: var(--dark-bg);
+            transform: scale(1.1);
+        }
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: scale(1);
+            background-color: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        /* Kustomisasi tabel untuk slide */
+        .slide table {
+            width: 100%;
+            margin-top: 1.5rem; /* mt-6 */
+            border-collapse: collapse;
+        }
+        .slide th, .slide td {
+            padding: 0.75rem 1rem; /* py-3 px-4 */
+            text-align: left;
+        }
+        
+        /* --- PERUBAHAN DI SINI --- */
+        /* Style tabel untuk slide gelap */
+        .slide.bg-dark-card th {
+            /* Diubah ke gray-950 (#030712) agar lebih gelap dari card (gray-900) */
+            background-color: #030712; 
+        }
+        .slide.bg-dark-card tbody tr {
+            border-bottom: 1px solid #4B5563; /* divide-gray-600 */
+        }
+        
+        /* Style tabel untuk slide terang */
+        .slide.bg-white th {
+            background-color: #F3F4F6; /* bg-gray-100 */
+        }
+        .slide.bg-white tbody tr {
+            border-bottom: 1px solid #E5E7EB; /* divide-gray-200 */
+        }
+
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-4 overflow-hidden">
+
+    <!-- Logo di Latar Belakang -->
+    <img src="https://upload.wikimedia.org/wikipedia/id/6/62/UNPAM_logo1.png" alt="Logo UNPAM" class="logo left">
+    <img src="https://my.unpam.ac.id/sasmita.png" alt="Logo Yayasan Sasmita Jaya" class="logo right">
+
+    <div id="presentation-stage" class="w-full max-w-5xl h-[60vh] md:h-[70vh] relative">
+        
+        <!-- Slide 1 -->
+        <div class="slide active absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-center text-center bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h1 class="text-4xl md:text-6xl font-black uppercase tracking-tight leading-tight">
+                Presentasi Jaringan Komputer<br><span class="text-neon-lime">Email & DNS</span> 
+            </h1>
+            <p class="mt-4 text-lg md:text-xl text-gray-300 max-w-2xl">
+                Disusun oleh: <strong class="text-white">Kelompok 6</strong>
+            </p>
+        </div>
+        
+        <!-- Slide 2: Anggota Kelompok -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-center text-center bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-8">ANGGOTA <span class="text-neon-lime">KELOMPOK</span></h2>
+            <ul class="text-2xl md:text-3xl space-y-4 text-gray-200">
+                <li>AHMAD YAZID HILMI</li>
+                <li>KALVIN CAHYADI</li>
+                <li>MUHAMAD RIDWAN</li>
+            </ul>
+        </div>
+        
+        <!-- Slide 3 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-white text-gray-900 rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-6">
+                Bagian 1: <span style="color: #AFFF00; background-color: #11182b; padding: 0 0.5rem;">MEMBEDAH</span> DUNIA EMAIL 
+            </h2>
+            <ul class="space-y-4 text-lg text-gray-700">
+                <li class="flex items-center">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3">1</span>
+                    Dua Bagian Utama Email (Aplikasi vs Protokol). 
+                </li>
+                <li class="flex items-center">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3">2</span>
+                    Mengenal 3 Jenis Aplikasi (Webmail, Desktop, Seluler). 
+                </li>
+                <li class="flex items-center">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3">3</span>
+                    Protokol Pengiriman (SMTP). 
+                </li>
+                <li class="flex items-center">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3">4</span>
+                    Protokol Penerimaan (POP3 vs IMAP). 
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 4 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-4">
+                EMAIL = LAYANAN <span class="text-neon-lime">POS</span> MODERN 
+            </h2>
+            <p class="text-xl text-gray-300 max-w-3xl">
+                Ada dua bagian utama: 
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-gray-300 text-lg mt-6">
+                <div>
+                    <h3 class="font-bold text-white text-2xl mb-2 text-neon-lime">1. Aplikasi Email</h3>
+                    <p>"Wajah" dari email Anda.  Ini adalah perangkat lunak yang Anda pakai setiap hari untuk membaca, menulis, dan mengelola email. </p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white text-2xl mb-2 text-neon-lime">2. Protokol Email</h3>
+                    <p>"Aturan main" yang dipakai semua "petugas pos" (server) agar bisa saling bekerja sama. </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-white text-gray-900 rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-6">
+                TIGA JENIS APLIKASI EMAIL 
+            </h2>
+            <ul class="space-y-4 text-lg text-gray-700">
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">✔</span>
+                    <div>
+                        <strong class="text-gray-900">1. Webmail</strong> 
+                        <br>Anda mengakses email lewat browser (Chrome, Safari).  Contoh: Gmail.com, Outlook.com. 
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">✔</span>
+                    <div>
+                        <strong class="text-gray-900">2. Desktop Client</strong> 
+                        <br>Aplikasi yang di-install di komputer Anda.  Contoh: Microsoft Outlook, Apple Mail. 
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">✔</span>
+                    <div>
+                        <strong class="text-gray-900">3. Mobile Client</strong> 
+                        <br>Aplikasi yang di-install di HP atau Tablet Anda.  Contoh: Aplikasi Gmail, Samsung Email. 
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 6 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-center text-center bg-neon-lime text-dark-bg rounded-2xl shadow-2xl">
+            <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight">
+                Analogi 1: Webmail
+                <br>
+                (KOTAK POS / PO BOX) 
+            </h2>
+            <p class="mt-4 text-lg md:text-xl text-gray-800 max-w-2xl">
+                Saat menggunakan Webmail, Anda seperti pergi ke kantor pos (membuka browser) untuk mengecek surat Anda. 
+                <br><br>
+                Suratnya tidak pernah Anda bawa pulang. Semuanya tetap tersimpan di server (kantor pos). 
+            </p>
+        </div>
+
+        <!-- Slide 7 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-center text-center bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight">
+                Analogi 2: Aplikasi Client
+                <br>
+                (<span class="text-neon-lime">ASISTEN PRIBADI</span>) 
+            </h2>
+            <p class="mt-4 text-lg md:text-xl text-gray-300 max-w-2xl">
+                Menggunakan aplikasi di Desktop atau HP itu seperti punya "asisten" yang mengambilkan surat untuk Anda. 
+            </p>
+            <ul class="mt-6 text-lg text-gray-300 space-y-2">
+                <li>Desktop: Asisten di rumah (Laptop). </li>
+                <li>Seluler: Asisten di saku (HP). </li>
+            </ul>
+            <p class="mt-4 text-lg md:text-xl text-gray-300 max-w-2xl">
+                Cara kerja si "asisten" ini diatur oleh Protokol (IMAP/POP3). 
+            </p>
+        </div>
+
+        <!-- Slide 8 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-neon-lime text-dark-bg rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-4">
+                Protokol Pengiriman:
+                <br>
+                SMTP 
+            </h2>
+            <p class="text-2xl text-gray-800 max-w-3xl">
+                (Simple Mail Transfer Protocol) 
+            </p>
+            <p class="mt-6 text-xl text-gray-900 font-bold">
+                Analogi: Pak Pos / Kurir 
+            </p>
+            <p class="mt-2 text-lg md:text-xl text-gray-800 max-w-2xl">
+                Protokol SMTP hanya punya satu tugas: <strong>MENGIRIM</strong> email. 
+                <br><br>
+                Saat Anda menekan "Kirim", Anda memanggil Pak Pos (SMTP) untuk mengambil surat Anda dan mengantarkannya ke server tujuan. 
+            </p>
+        </div>
+
+        <!-- Slide 9 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-4">
+                POIN KUNCI <span class="text-neon-lime">SMTP</span> 
+            </h2>
+            <p class="text-2xl text-gray-300 max-w-3xl">
+                Pak Pos <span class="text-neon-lime">HANYA</span> Mengantar. 
+            </p>
+            <p class="mt-6 text-lg md:text-xl text-gray-300 max-w-2xl">
+                Pak Pos (SMTP) tidak punya kunci Kotak Pos Anda.  Dia tidak bisa mengambilkan surat untuk Anda. 
+                <br><br>
+                Tugasnya hanya mengantar surat dari Anda. 
+            </p>
+        </div>
+
+        <!-- Slide 10 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-4">
+                Protokol Penerimaan:
+                <br>
+                <span class="text-neon-lime">POP3</span> (Post Office Protocol) 
+            </h2>
+            <p class="text-2xl text-gray-300 max-w-3xl">
+                Metode Lama: "Ambil Bawa Pulang" 
+            </p>
+            <ul class="space-y-3 text-lg text-gray-300 mt-6">
+                <li>1. Pergi ke Kotak Pos (Server). </li>
+                <li>2. Mengambil SEMUA suratnya. </li>
+                <li>3. Membawanya pulang (ke Laptop). </li>
+                <li>4. Kotak Pos (Server) sekarang KOSONG. </li>
+            </ul>
+            <p class="mt-4 text-lg md:text-xl text-red-400 max-w-2xl font-bold">
+                Masalah: Jika Anda cek dari HP, emailnya tidak ada! 
+            </p>
+        </div>
+
+        <!-- Slide 11 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-4">
+                Protokol Penerimaan:
+                <br>
+                <span class="text-neon-lime">IMAP</span> (Internet Message Access) 
+            </h2>
+            <p class="text-2xl text-gray-300 max-w-3xl">
+                Metode Modern: "Cermin Ajaib" / Sinkronisasi 
+            </p>
+            <p class="mt-6 text-lg md:text-xl text-gray-300 max-w-2xl">
+                Saat pakai IMAP, email Anda <strong>TETAP</strong> ada di Kotak Pos (Server). 
+                <br><br>
+                Perangkat Anda (HP, Laptop) hanya bertindak seperti "cermin" yang memperlihatkan isi server. 
+                <br><br>
+                <span class="text-neon-lime font-bold">Hasil:</span> Apa yang Anda lakukan di HP (misal, menghapus email) akan langsung terlihat di Laptop. Semuanya SINKRON. 
+            </p>
+        </div>
+
+        <!-- Slide 12 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-white text-gray-900 rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-2">
+                Perbandingan: <br>POP3 vs IMAP 
+            </h2>
+            <table class="text-gray-700 text-lg">
+                <thead>
+                    <tr>
+                        <th class="w-1/3">Fitur </th>
+                        <th class="w-1/3">POP3 (Ambil Bawa Pulang) </th>
+                        <th class="w-1/3">IMAP (Baca di Tempat) </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Penyimpanan Email </td>
+                        <td>Di Perangkat Anda (Laptop/HP) </td>
+                        <td>Di Server (Kantor Pos) </td>
+                    </tr>
+                    <tr>
+                        <td>Sinkronisasi </td>
+                        <td>Tidak Ada </td>
+                        <td>Penuh (Semua perangkat sama) </td>
+                    </tr>
+                    <tr>
+                        <td>Akses Multi-Perangkat </td>
+                        <td>Buruk & Tidak Konsisten </td>
+                        <td>Sangat Baik & Konsisten </td>
+                    </tr>
+                    <tr>
+                        <td>Jika Perangkat Hilang </td>
+                        <td>Email Ikut Hilang </td>
+                        <td>Email Tetap Aman di Server </td>
+                    </tr>
+                    <tr>
+                        <td>Rekomendasi </td>
+                        <td class="font-bold text-red-600">Kuno/Tidak Direkomendasikan </td>
+                        <td class="font-bold text-green-600">Standar Modern </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 13 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-6">
+                RANGKUMAN <span class="text-neon-lime">PERJALANAN</span> EMAIL 
+            </h2>
+            <div class="space-y-6 text-lg text-gray-300">
+                <div>
+                    <h3 class="font-bold text-white text-2xl mb-2 text-neon-lime">1. Pengiriman (Hanya SMTP) </h3>
+                    <p>Anda (Kirim) ➔ SMTP ➔ Server Anda </p>
+                    <p>Server Anda ➔ SMTP ➔ Server Penerima </p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white text-2xl mb-2 text-neon-lime">2. Penerimaan (Pilih 1) </h3>
+                    <p>Server Penerima ➔ <strong class="text-white">IMAP</strong> ➔ Penerima (Sinkron) </p>
+                    <p>Server Penerima ➔ <strong class="text-white">POP3</strong> ➔ Penerima (Unduh) </p>
+                </div>
+                <div>
+                    <h3 class="font-bold text-white text-2xl mb-2 text-neon-lime">Ringkasan Singkat: </h3>
+                    <p>• SMTP = Mengirim (Pak Pos) </p>
+                    <p>• IMAP = Menerima (Cermin Ajaib / Sinkronisasi) </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 14 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-center text-center bg-neon-lime text-dark-bg rounded-2xl shadow-2xl">
+            <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight">
+                Bagian 2:
+                <br>
+                PEMAHAMAN TENTANG DNS 
+            </h2>
+            <p class="mt-4 text-lg md:text-xl text-gray-800 max-w-2xl">
+                (Domain Name System) 
+            </p>
+            <p class="mt-6 text-lg md:text-xl text-gray-800 max-w-2xl">
+                Fondasi yang memungkinkan navigasi internet yang intuitif dan efisien. 
+            </p>
+        </div>
+
+        <!-- Slide 15 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-center text-center bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-4">
+                APA ITU <span class="text-neon-lime">DNS</span>? 
+            </h2>
+            <p class="text-xl text-gray-300 max-w-3xl">
+                DNS adalah sistem yang menerjemahkan nama domain (seperti <strong class="text-white">www.google.com</strong>) menjadi alamat IP (seperti <strong class="text-white">142.250.190.14</strong>) agar komputer dapat saling berkomunikasi. 
+            </p>
+            <!-- PERUBAHAN: Diubah dari gray-900 ke gray-800 agar kontras dg slide bg yg baru -->
+            <div class="mt-8 p-6 bg-gray-800 rounded-lg"> 
+                <p class="text-xl font-bold text-neon-lime">Analogi:</p>
+                <p class="text-lg text-gray-200">
+                    DNS seperti <strong class="text-white">"buku telepon internet"</strong> yang mencocokkan nama orang (domain) dengan nomor telepon (alamat IP). 
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 16 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-white text-gray-900 rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-6">
+                SEJARAH DNS 
+            </h2>
+            <ul class="space-y-3 text-lg text-gray-700">
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-5 h-5 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1"></span>
+                    <strong>Host File Era (1970-1983):</strong> File HOSTS.TXT manual, skalabilitas sangat terbatas. 
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-5 h-5 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1"></span>
+                    <strong>DNS Diciptakan (1983-1984):</strong> Paul Mockapetris merancang sistem terdistribusi (RFC 882 & 883). 
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-5 h-5 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1"></span>
+                    <strong>Struktur Domain (1984-1990):</strong> Pengenalan TLD dan ccTLD. 
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-5 h-5 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1"></span>
+                    <strong>Komersialisasi (1990-2000):</strong> Domain publik dan berbayar. 
+                </li>
+                 <li class="flex items-start">
+                    <span class="flex-shrink-0 w-5 h-5 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1"></span>
+                    <strong>Keamanan & DNSSEC (2000-2010):</strong> Perlindungan dari spoofing, muncul Google DNS. 
+                </li>
+                 <li class="flex items-start">
+                    <span class="flex-shrink-0 w-5 h-5 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1"></span>
+                    <strong>Era Cloud (2010-Sekarang):</strong> DNS over HTTPS/TLS, Cloud DNS. 
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 17 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-6">
+                FUNGSI UTAMA <span class="text-neon-lime">DNS</span> 
+            </h2>
+            <ul class="space-y-4 text-lg text-gray-300 list-disc list-inside">
+                <li><span class="text-neon-lime">Resolusi Nama Domain:</span> Mengubah nama domain menjadi alamat IP. </li>
+                <li><span class="text-neon-lime">Struktur Hierarki:</span> Menyediakan struktur domain (root, TLD, subdomain). </li>
+                <li><span class="text-neon-lime">Memudahkan Akses:</span> Tidak perlu menghafal angka IP. </li>
+                <li><span class="text-neon-lime">Efisiensi:</span> Menjaga ketersediaan & efisiensi komunikasi jaringan. </li>
+            </ul>
+        </div>
+
+        <!-- Slide 18 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-white text-gray-900 rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-6">
+                STRUKTUR & HIERARKI DNS 
+            </h2>
+            <p class="text-lg text-gray-700 mb-4">Hierarki DNS terdiri dari beberapa level: </p>
+            <ul class="space-y-3 text-lg text-gray-700 list-disc list-inside">
+                <li>Root Domain (.) </li>
+                <li>Top Level Domain (TLD) - .com, .org, .id </li>
+                <li>Second Level Domain - google, yahoo </li>
+                <li>Subdomain - mail.google.com </li>
+            </ul>
+             <p class="mt-6 text-lg text-gray-900 bg-gray-100 p-4 rounded-lg">
+                Contoh: <strong>mail.google.com</strong> 
+                <br>
+                Subdomain: <strong class="text-blue-600">mail</strong>  | Domain: <strong class="text-red-600">google</strong>  | TLD: <strong class="text-green-600">.com</strong> 
+            </p>
+        </div>
+
+        <!-- Slide 19 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-6">
+                CARA KERJA <span class="text-neon-lime">DNS</span> 
+            </h2>
+            <ol class="space-y-3 text-lg text-gray-300 list-decimal list-inside">
+                <li>Pengguna mengetik <strong class="text-white">www.youtube.com</strong>. </li>
+                <li>Browser mengirim permintaan ke <strong class="text-neon-lime">DNS Resolver</strong>. </li>
+                <li>Resolver memeriksa <strong class="text-white">cache lokal</strong>. Jika ada, IP dikembalikan. </li>
+                <li>Jika tidak ada, resolver melakukan pencarian sistematis: 
+                    <ul class="list-disc list-inside ml-6 mt-2">
+                        <li>Root Server ➔ TLD Server ➔ Authoritative DNS Server. </li>
+                    </ul>
+                </li>
+                <li>Server memberikan alamat IP, lalu browser mengakses situs. </li>
+            </ol>
+            <p class="mt-4 text-lg text-gray-400">Total waktu biasanya hanya beberapa milidetik. </p>
+        </div>
+
+        <!-- Slide 20 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-white text-gray-900 rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-6">
+                JENIS SERVER DNS 
+            </h2>
+            <ul class="space-y-4 text-lg text-gray-700">
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">1</span>
+                    <div>
+                        <strong class="text-gray-900">DNS Resolver (Recursive)</strong> 
+                        <br>Menerima permintaan pengguna, lalu bertanya ke server lain.  Contoh: Google DNS (8.8.8.8), ISP. 
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">2</span>
+                    <div>
+                        <strong class="text-gray-900">Root DNS Server</strong> 
+                        <br>Server paling atas, memberikan referensi ke server TLD. 
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">3</span>
+                    <div>
+                        <strong class="text-gray-900">TLD DNS Server</strong> 
+                        <br>Menyimpan info domain tingkat atas (.com, .id). 
+                    </div>
+                </li>
+                 <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">4</span>
+                    <div>
+                        <strong class="text-gray-900">Authoritative DNS Server</strong> 
+                        <br>Menyimpan data domain sebenarnya (IP asli). 
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 21 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-2">
+                JENIS-JENIS <span class="text-neon-lime">RECORD</span> DNS 
+            </h2>
+            <table class="text-gray-300 text-lg">
+                <thead>
+                    <tr>
+                        <th class="w-1/4">Jenis Record </th>
+                        <th class="w-1/2">Fungsi </th>
+                        <th class="w-1/4">Contoh </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-white font-bold">A Record </td>
+                        <td>Mengarah ke alamat IPv4 </td>
+                        <td>... → 142.250.190.14 </td>
+                    </tr>
+                    <tr>
+                        <td class="text-white font-bold">AAAA Record </td>
+                        <td>Mengarah ke alamat IPv6 </td>
+                        <td>... → 2607:f8b0:... </td>
+                    </tr>
+                    <tr>
+                        <td class="text-white font-bold">CNAME </td>
+                        <td>Alias domain lain </td>
+                        <td>www → example.com </td>
+                    </tr>
+                    <tr>
+                        <td class="text-white font-bold">MX </td>
+                        <td>Server email domain </td>
+                        <td>mail.example.com </td>
+                    </tr>
+                     <tr>
+                        <td class="text-white font-bold">TXT </td>
+                        <td>Informasi tambahan (SPF, DKIM) </td>
+                        <td>Verifikasi Google </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 22 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-white text-gray-900 rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-6">
+                DNS DALAM <br>KEHIDUPAN SEHARI-HARI 
+            </h2>
+            <ul class="space-y-3 text-lg text-gray-700 grid grid-cols-2 gap-x-6">
+                <li class="flex items-center">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3">✔</span>
+                    Mengakses situs web 
+                </li>
+                <li class="flex items-center">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3">✔</span>
+                    Mengirim email (via MX) 
+                </li>
+                <li class="flex items-center">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3">✔</span>
+                    Menjalankan aplikasi (Zoom, Spotify) 
+                </li>
+                <li class="flex items-center">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3">✔</span>
+                    Koneksi API antar server 
+                </li>
+                <li class="flex items-center">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3">✔</span>
+                    Autentikasi domain (Google Workspace) 
+                </li>
+                <li class="flex items-center">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3">✔</span>
+                    Koneksi Jarak Jauh (VPN) 
+                </li>
+            </ul>
+        </div>
+        
+        <!-- Slide 23 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-center text-center bg-neon-lime text-dark-bg rounded-2xl shadow-2xl">
+            <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight">
+                APA ITU <br>DNS CACHE? 
+            </h2>
+            <p class="mt-4 text-lg md:text-xl text-gray-800 max-w-2xl">
+                Penyimpanan sementara yang menyimpan hasil terjemahan DNS yang pernah dilakukan sebelumnya. 
+            </p>
+             <p class="mt-6 text-lg md:text-xl text-gray-900 max-w-2xl font-bold">
+                Tujuannya: Mempercepat Akses  & Mengurangi Beban Server. 
+            </p>
+        </div>
+
+        <!-- Slide 24 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-6">
+                CARA KERJA <span class="text-neon-lime">DNS CACHE</span> 
+            </h2>
+            <p class="text-lg text-gray-300 mb-4">Tujuannya adalah melewati pencarian global jika hasilnya sudah tersimpan secara lokal. </p>
+            <ol class="space-y-3 text-lg text-gray-300 list-decimal list-inside">
+                <li><strong class="text-white">Permintaan Domain:</strong> Pengguna mengetik alamat web. </li>
+                <li><strong class="text-white">Cek Cache Lokal:</strong> Komputer/browser mengecek cache-nya. </li>
+                <li><strong class="text-neon-lime">Cache Hit (Cepat):</strong> Jika ditemukan, IP langsung digunakan. </li>
+                <li><strong class="text-red-400">Cache Miss (Lama):</strong> Jika tidak ada, permintaan dikirim ke DNS Resolver. </li>
+                <li><strong class="text-white">Penyimpanan Hasil:</strong> Setelah IP ditemukan, hasilnya disimpan dalam cache. </li>
+            </ol>
+        </div>
+
+        <!-- Slide 25 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-white text-gray-900 rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-6">
+                EMPAT LOKASI <br>PENYIMPANAN DNS CACHE 
+            </h2>
+            <p class="text-lg text-gray-700 mb-4">DNS Cache tersimpan di berbagai lapisan untuk kecepatan maksimal. </p>
+            <ul class="space-y-3 text-lg text-gray-700">
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">1</span>
+                    <strong>Browser Cache:</strong> Disimpan di Chrome, Firefox, dll. 
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">2</span>
+                    <strong>OS Cache:</strong> Disimpan di Windows, Linux, macOS. 
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">3</span>
+                    <strong>Recursive Resolver Cache:</strong> Disimpan di server ISP. 
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">4</span>
+                    <strong>Application Cache:</strong> Disimpan di aplikasi spesifik (CDN, proxy). 
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 26 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-6">
+                PROSES <span class="text-neon-lime">BERLAPIS</span> CACHE 
+            </h2>
+            <ol class="space-y-3 text-lg text-gray-300 list-decimal list-inside">
+                <li><strong class="text-white">Mulai:</strong> Pengguna mencari domain. </li>
+                <li><strong class="text-white">Cek Browser (Lapisan 1):</strong> Memeriksa cache browser. </li>
+                <li><strong class="text-white">Cek OS (Lapisan 2):</strong> Jika tidak ada, cek cache sistem operasi. </li>
+                <li><strong class="text-white">Cek Resolver ISP (Lapisan 3):</strong> Jika masih kosong, cek resolver ISP. </li>
+                <li><strong class="text-red-400">Pencarian Global:</strong> Jika semua kosong, resolver bertanya ke Root, TLD, dll. </li>
+                <li><strong class="text-neon-lime">Penyimpanan:</strong> Setelah IP ditemukan, semua lapisan cache menyimpannya. </li>
+            </ol>
+            <p class="mt-4 text-lg text-gray-400">Proses ini memangkas waktu lookup dari milidetik menjadi mikrodetik. </p>
+        </div>
+
+        <!-- Slide 27 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-white text-gray-900 rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-6">
+                MENGATUR USIA DATA: <br>TTL (TIME TO LIVE) 
+            </h2>
+            <p class="text-lg text-gray-700 mb-4">
+                TTL adalah nilai yang menentukan berapa lama data boleh disimpan di DNS Cache sebelum dianggap kadaluarsa. 
+            </p>
+            <ul class="space-y-3 text-lg text-gray-700">
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">✔</span>
+                    <div>
+                        <strong class="text-gray-900">TTL Singkat (Contoh: 300 detik)</strong> 
+                        <br>Baik untuk domain yang sering berubah IP, pembaruan cepat. 
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-neon-lime text-dark-bg rounded-full flex items-center justify-center font-bold mr-3 mt-1">✔</span>
+                    <div>
+                        <strong class="text-gray-900">TTL Panjang (Contoh: 86400 detik)</strong> 
+                        <br>Mengurangi beban server, tetapi propagasi (pembaruan) lebih lambat. 
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 28 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-6">
+                MANFAAT UTAMA <span class="text-neon-lime">DNS CACHE</span> 
+            </h2>
+            <p class="text-lg text-gray-300 mb-4">Fondasi kecepatan internet modern. </p>
+            <ul class="space-y-3 text-lg text-gray-300 list-disc list-inside">
+                <li><strong class="text-neon-lime">Akses Super Cepat:</strong> Mengurangi waktu respons. </li>
+                <li><strong class="text-neon-lime">Efisiensi Bandwidth:</strong> Mengurangi lalu lintas jaringan. </li>
+                <li><strong class="text-neon-lime">Kinerja Server Optimal:</strong> Meringankan server otoritatif. </li>
+                <li><strong class="text-neon-lime">Pengalaman Pengguna:</strong> Browsing mulus tanpa loading lama. </li>
+            </ul>
+        </div>
+
+        <!-- Slide 29 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-neon-lime text-dark-bg rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-6">
+                RISIKO & TANTANGAN <br>DNS CACHE 
+            </h2>
+            <ul class="space-y-3 text-lg text-gray-800">
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-dark-bg text-neon-lime rounded-full flex items-center justify-center font-bold mr-3 mt-1">1</span>
+                    <div>
+                        <strong class="text-gray-900">DNS Cache Poisoning (Spoofing)</strong> 
+                        <br>Data cache disusupi IP palsu untuk mengarahkan ke situs berbahaya/phishing. 
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-dark-bg text-neon-lime rounded-full flex items-center justify-center font-bold mr-3 mt-1">2</span>
+                    <div>
+                        <strong class="text-gray-900">Data Kadaluarsa (Stale Cache)</strong> 
+                        <br>Cache masih menyimpan IP lama, padahal IP domain sudah diubah. 
+                    </div>
+                </li>
+                <li class="flex items-start">
+                    <span class="flex-shrink-0 w-6 h-6 bg-dark-bg text-neon-lime rounded-full flex items-center justify-center font-bold mr-3 mt-1">3</span>
+                    <div>
+                        <strong class="text-gray-900">Masalah Privasi</strong> 
+                        <br>Cache dapat digunakan untuk melacak riwayat situs yang dikunjungi. 
+                    </div>
+                </li>
+            </ul>
+        </div>
+
+        <!-- Slide 30 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-white text-gray-900 rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight text-gray-900 mb-2">
+                MITIGASI RISIKO DNS CACHE
+            </h2>
+            <table class="text-gray-700 text-base">
+                <thead>
+                    <tr>
+                        <th>Masalah </th>
+                        <th>Penyebab </th>
+                        <th>Mitigasi Teknis </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="font-bold">Cache Poisoning </td>
+                        <td>Manipulasi data resolver </td>
+                        <td>DNSSEC, DOH/DoT, TTL pendek </td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold">Data Kadaluarsa </td>
+                        <td>Cache tidak diperbarui </td>
+                        <td>Sinkronisasi TTL, cache invalidation </td>
+                    </tr>
+                    <tr>
+                        <td class="font-bold">Privasi (Tracking) </td>
+                        <td>Akses ke data cache </td>
+                        <td>DoH/DoT, VPN, cache privat </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 31 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-start bg-dark-card text-white rounded-2xl shadow-2xl">
+            <h2 class="text-4xl md:text-5xl font-black uppercase tracking-tight mb-2">
+                SINERGI: DNS vs <span class="text-neon-lime">DNS CACHE</span> 
+            </h2>
+            <p class="text-lg text-gray-300 mb-4">DNS menemukan alamat, Cache mengarsipkannya untuk efisiensi. </p>
+            <table class="text-gray-300 text-lg">
+                <thead>
+                    <tr>
+                        <th>Aspek </th>
+                        <th>DNS (Dasar) </th>
+                        <th>DNS Cache (Akselerator) </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="text-white font-bold">Fungsi Utama </td>
+                        <td>Menerjemahkan nama domain ke IP. </td>
+                        <td>Menyimpan hasil terjemahan sementara. </td>
+                    </tr>
+                    <tr>
+                        <td class="text-white font-bold">Lokasi Operasi </td>
+                        <td>Server global (Root, TLD, etc). </td>
+                        <td>Lokal (browser, OS, resolver ISP). </td>
+                    </tr>
+                    <tr>
+                        <td class="text-white font-bold">Tujuan </td>
+                        <td>Menemukan alamat IP yang benar. </td>
+                        <td>Mempercepat proses pencarian. </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Slide 32 -->
+        <div class="slide absolute top-0 left-0 w-full h-full p-8 md:p-12 flex flex-col justify-center items-center text-center bg-neon-lime text-dark-bg rounded-2xl shadow-2xl">
+            <h2 class="text-3xl md:text-5xl font-black uppercase tracking-tight">
+                KESIMPULAN 
+            </h2>
+            <p class="mt-4 text-lg md:text-xl text-gray-800 max-w-3xl">
+                Tanpa DNS Cache, setiap permintaan domain akan selalu dikirim ke server DNS global—menghasilkan koneksi internet yang lambat dan membebani jaringan secara keseluruhan. 
+            </p>
+        </div>
+
+        </div>
+
+    <div class="mt-8 flex items-center gap-4">
+        <button id="prev-slide" class="nav-button">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5" />
+            </svg>
+        </button>
+        
+        <div id="slide-indicator" class="text-gray-400 text-sm font-medium">
+            1 / 32
+        </div>
+        
+        <button id="next-slide" class="nav-button">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5" />
+            </svg>
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const slides = document.querySelectorAll('.slide');
+            const prevButton = document.getElementById('prev-slide');
+            const nextButton = document.getElementById('next-slide');
+            const indicator = document.getElementById('slide-indicator');
+            
+            let currentSlide = 0;
+            const totalSlides = slides.length;
+            
+            function showSlide(index) {
+                // Sembunyikan semua slide
+                slides.forEach((slide, i) => {
+                    slide.classList.remove('active');
+                });
+                
+                // Tampilkan slide yang dipilih
+                slides[index].classList.add('active');
+                
+                // Perbarui indeks
+                currentSlide = index;
+                
+                // Perbarui indikator
+                indicator.textContent = `${currentSlide + 1} / ${totalSlides}`;
+                
+                // Atur status tombol (disabled jika di awal atau akhir)
+                prevButton.disabled = currentSlide === 0;
+                nextButton.disabled = currentSlide === totalSlides - 1;
+            }
+            
+            // Event listener untuk tombol
+            nextButton.addEventListener('click', () => {
+                if (currentSlide < totalSlides - 1) {
+                    showSlide(currentSlide + 1);
+                }
+            });
+            
+            prevButton.addEventListener('click', () => {
+                if (currentSlide > 0) {
+                    showSlide(currentSlide - 1);
+                }
+            });
+
+            // Tambahkan event listener untuk panah keyboard
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowRight' || e.key === ' ') { // Panah kanan atau spasi
+                    // Cek jika tombol next bisa diklik
+                    if (!nextButton.disabled) {
+                        nextButton.click();
+                    }
+                } else if (e.key === 'ArrowLeft') { // Panah kiri
+                    // Cek jika tombol prev bisa diklik
+                    if (!prevButton.disabled) {
+                        prevButton.click();
+                    }
+                }
+            });
+            
+            // Tampilkan slide pertama saat dimuat
+            showSlide(0);
+        });
+    </script>
+
+</body>
+</html>
